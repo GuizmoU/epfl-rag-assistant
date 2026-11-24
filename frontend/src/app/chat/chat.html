@@ -1,0 +1,28 @@
+<div class="chat">
+  <div class="messages">
+    @for (message of messages(); track $index) {
+      <div class="message" [class.user]="message.role === 'user'">
+        <p>{{ message.text }}</p>
+        @if (message.sources; as sources) {
+          <ul class="sources">
+            @for (source of sources; track source.document) {
+              <li>📄 {{ source.document }}, page {{ source.page }}</li>
+            }
+          </ul>
+        }
+      </div>
+    } @empty {
+      <p class="empty">Ask a question about EPFL regulations.</p>
+    }
+  </div>
+
+  <div class="input-row">
+    <input
+      [(ngModel)]="question"
+      (keydown.enter)="send()"
+      placeholder="Your question..."
+      maxlength="1000"
+    />
+    <button (click)="send()" [disabled]="!question().trim()">Send</button>
+  </div>
+</div>
