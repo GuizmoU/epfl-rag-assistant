@@ -1,5 +1,5 @@
 import {Component, signal} from '@angular/core';
-import {Message} from '../models/Chat';
+import {Message} from '../models/chat';
 import {FormsModule} from '@angular/forms';
 
 @Component({
@@ -11,10 +11,13 @@ import {FormsModule} from '@angular/forms';
 export class Chat {
     protected readonly messages = signal<Message[]>([]);
     protected readonly question = signal('');
+    protected readonly thinking = signal(false);
 
     protected send(): void {
       const text = this.question().trim();
       if (!text) return;
+
+      this.thinking.set(true)
 
       // add question to the messages
       this.messages.update(list => [...list, {
@@ -22,6 +25,8 @@ export class Chat {
         text,
       }]);
       this.question.set('')
+
+      this.thinking.set(false);
 
       // temp fake answer
       this.messages.update(list => [...list, {
@@ -32,5 +37,9 @@ export class Chat {
           page: 2
         }]
       }]);
+    }
+
+    protected clearConversation(): void {
+      this.messages.set([])
     }
 }

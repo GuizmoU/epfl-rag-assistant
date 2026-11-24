@@ -16,6 +16,10 @@
     }
   </div>
 
+  @if (thinking()) {
+    <p>Thinking...</p>
+  }
+
   <div class="input-row">
     <input
       [(ngModel)]="question"
@@ -24,5 +28,6 @@
       maxlength="1000"
     />
     <button (click)="send()" [disabled]="!question().trim()">Send</button>
+    <button (click)="clearConversation()">Clear conversation</button>
   </div>
 </div>
