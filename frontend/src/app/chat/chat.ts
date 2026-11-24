@@ -1,6 +1,7 @@
-import {Component, signal} from '@angular/core';
+import {Component, inject, signal} from '@angular/core';
 import {Message} from '../models/chat';
 import {FormsModule} from '@angular/forms';
+import {ChatApi} from '../services/chat-api';
 
 @Component({
   imports: [FormsModule],
@@ -9,6 +10,8 @@ import {FormsModule} from '@angular/forms';
   templateUrl: './chat.html',
 })
 export class Chat {
+    private readonly chatApi = inject(ChatApi);
+
     protected readonly messages = signal<Message[]>([]);
     protected readonly question = signal('');
     protected readonly thinking = signal(false);
@@ -26,17 +29,24 @@ export class Chat {
       }]);
       this.question.set('')
 
-      this.thinking.set(false);
+      this.chatApi.ask(text).subscribe({
+        next: response => {
+          this.messages.update(list => [...list, {
+            role: 'assistant',
+            text: response.answer,
+            sources: response.sources
+          }]);
+          this.thinking.set(false);
+        },
+        error: () => {
+          this.messages.update(list => [...list, {
+            role: 'assistant',
+            text: 'Could not reach the server'
+          }])
+          this.thinking.set(false);
+        }
+      })
 
-      // temp fake answer
-      this.messages.update(list => [...list, {
-        role: 'assistant',
-        text: 'temporary fake answer',
-        sources: [{
-          document: "fake-document.pdf",
-          page: 2
-        }]
-      }]);
     }
 
     protected clearConversation(): void {
