@@ -4,6 +4,8 @@ import ch.massimo.ragassistant.model.ChatResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,8 +18,8 @@ public class ChatService {
     private static final Logger log = LoggerFactory.getLogger(ChatService.class);
     private final ChatClient chatClient;
 
-    public ChatService(ChatClient.Builder chatClientBuilder) {
-        this.chatClient = chatClientBuilder.build();
+    public ChatService(ChatClient.Builder chatClientBuilder, @Value("classpath:prompts/system.st")Resource systemPrompt) {
+        this.chatClient = chatClientBuilder.defaultSystem(systemPrompt).build();
     }
 
     /**
