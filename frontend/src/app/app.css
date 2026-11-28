@@ -1,0 +1,95 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.titles {
+  min-width: 0;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.subtitle {
+  margin: 0.1rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Disclaimer (top right) ---------- */
+
+.disclaimer {
+  margin-left: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  max-width: 440px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #f0d58a;
+  border-radius: 10px;
+  background: #fff8e1;
+  color: #5c4a00;
+}
+
+.disclaimer p {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.badge {
+  flex-shrink: 0;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #f0d58a;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* On small screens, the disclaimer goes under the title */
+@media (max-width: 760px) {
+  .header {
+    flex-wrap: wrap;
+    padding: 0.75rem 1rem;
+  }
+
+  .disclaimer {
+    margin-left: 0;
+    max-width: none;
+    width: 100%;
+  }
+}
+
+.main {
+  flex: 1;
+  min-height: 0; /* lets the chat shrink so only the message list scrolls */
+  display: flex;
+}

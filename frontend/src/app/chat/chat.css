@@ -1,66 +1,257 @@
+:host {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
 .chat {
-  max-width: 800px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ---------- Message list ---------- */
+
+.scroll-area {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column-reverse; /* stays scrolled to the newest message */
+}
+
+.messages {
+  width: 100%;
+  max-width: 820px;
   margin: 0 auto;
+  padding: 1.5rem 1.25rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
-.messages {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  height: 300px;
-  overflow-y: auto;
-}
-
 .message {
-  padding: 0.75rem 1rem;
-  border-radius: 12px;
-  background: #f1f1f1;
-  max-width: 80%;
+  display: flex;
 }
 
 .message.user {
-  align-self: flex-end;
-  background: #d32f2f;   /* EPFL red */
-  color: white;
+  justify-content: flex-end;
 }
+
+.bubble {
+  max-width: 85%;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  line-height: 1.5;
+  animation: appear 0.18s ease-out;
+}
+
+.message.user .bubble {
+  background: var(--epfl-red-dark);
+  border-color: var(--epfl-red-dark);
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+.message:not(.user) .bubble {
+  border-bottom-left-radius: 4px;
+}
+
+.text {
+  margin: 0;
+  white-space: pre-wrap; /* keeps the line breaks and lists written by the model */
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Sources ---------- */
 
 .sources {
-  margin: 0.5rem 0 0;
-  padding-left: 1rem;
-  font-size: 0.85rem;
-  color: #555;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 0 0;
+  border-top: 1px solid var(--border);
 }
 
+.source {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Thinking indicator ---------- */
+
+.thinking {
+  display: flex;
+  gap: 0.3rem;
+  padding: 0.9rem 1rem;
+}
+
+.dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--text-muted);
+  animation: bounce 1.2s infinite ease-in-out;
+}
+
+.dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* ---------- Empty state ---------- */
+
 .empty {
-  color: #888;
+  margin: auto;
+  padding: 3rem 1rem;
   text-align: center;
+  color: var(--text-muted);
+}
+
+.empty-icon {
+  font-size: 2rem;
+}
+
+.empty h2 {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 1.25rem;
+  color: var(--text);
+}
+
+.empty p {
+  margin: 0;
+}
+
+.examples {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.examples li {
+  padding: 0.5rem 0.9rem;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+/* ---------- Composer (input at the bottom) ---------- */
+
+.composer {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem 1rem;
 }
 
 .input-row {
   display: flex;
   gap: 0.5rem;
+  padding: 0.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.input-row:focus-within {
+  border-color: var(--epfl-red-dark);
 }
 
 .input-row input {
   flex: 1;
-  padding: 0.75rem;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  border: none;
+  outline: none;
+  background: transparent;
 }
 
-.input-row button {
-  padding: 0.75rem 1.5rem;
+.send {
+  padding: 0.6rem 1.25rem;
   border: none;
-  border-radius: 8px;
-  background: #d32f2f;
+  border-radius: 10px;
+  background: var(--epfl-red-dark);
   color: white;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.input-row button:disabled {
-  background: #ccc;
+.send:hover:not(:disabled) {
+  background: var(--epfl-red);
+}
+
+.send:disabled {
+  background: var(--border);
+  color: var(--text-muted);
   cursor: not-allowed;
+}
+
+.composer-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  min-height: 1.5rem;
+}
+
+.hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.clear {
+  border: none;
+  background: none;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.clear:hover {
+  background: var(--border);
+  color: var(--text);
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bounce {
+  0%, 80%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
 }

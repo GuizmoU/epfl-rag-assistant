@@ -1,33 +1,62 @@
 <div class="chat">
-  <div class="messages">
-    @for (message of messages(); track $index) {
-      <div class="message" [class.user]="message.role === 'user'">
-        <p>{{ message.text }}</p>
-        @if (message.sources; as sources) {
-          <ul class="sources">
-            @for (source of sources; track source.document) {
-              <li>📄 {{ source.document }}, page {{ source.page }}</li>
+  <!--
+    column-reverse keeps the scroll anchored at the bottom:
+    new messages stay visible without any scrolling code.
+  -->
+  <div class="scroll-area">
+    <div class="messages">
+      @for (message of messages(); track $index) {
+        <div class="message" [class.user]="message.role === 'user'">
+          <div class="bubble">
+            <p class="text">{{ message.text }}</p>
+            @if (message.sources?.length) {
+              <ul class="sources">
+                @for (source of message.sources; track $index) {
+                  <li class="source">📄 {{ source.document }} · p. {{ source.page }}</li>
+                }
+              </ul>
             }
+          </div>
+        </div>
+      } @empty {
+        <div class="empty">
+          <div class="empty-icon" aria-hidden="true">💬</div>
+          <h2>How can I help?</h2>
+          <p>Ask a question about EPFL study regulations, in French or English.</p>
+          <ul class="examples">
+            <li>Combien de fois peut-on répéter un examen ?</li>
+            <li>I'm sick on exam day, what should I do?</li>
+            <li>Combien de crédits ECTS par année ?</li>
           </ul>
-        }
-      </div>
-    } @empty {
-      <p class="empty">Ask a question about EPFL regulations.</p>
-    }
+        </div>
+      }
+
+      @if (thinking()) {
+        <div class="message">
+          <div class="bubble thinking" aria-label="The assistant is thinking">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          </div>
+        </div>
+      }
+    </div>
   </div>
 
-  @if (thinking()) {
-    <p>Thinking...</p>
-  }
-
-  <div class="input-row">
-    <input
-      [(ngModel)]="question"
-      (keydown.enter)="send()"
-      placeholder="Your question..."
-      maxlength="1000"
-    />
-    <button (click)="send()" [disabled]="!question().trim()">Send</button>
-    <button (click)="clearConversation()">Clear conversation</button>
+  <div class="composer">
+    <div class="input-row">
+      <input
+        [(ngModel)]="question"
+        (keydown.enter)="send()"
+        placeholder="Ask a question…"
+        maxlength="1000"
+        aria-label="Your question"
+      />
+      <button class="send" (click)="send()" [disabled]="!question().trim()">Send</button>
+    </div>
+    <div class="composer-footer">
+      <span class="hint">Answers can be wrong: always check the cited sources.</span>
+      @if (messages().length) {
+        <button class="clear" (click)="clearConversation()">Clear conversation</button>
+      }
+    </div>
   </div>
 </div>
