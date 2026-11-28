@@ -265,8 +265,6 @@ The regulations change: **the version and retrieval date matter**. An assistant 
 | `directive-langues-enseignement.pdf` | [Directive on teaching languages (LEX 2.11.4)](https://www.epfl.ch/about/overview/wp-content/uploads/2019/09/2.11.4_dir_langues_fr.pdf) | v2.2, as of 1 Jan 2017 | 2026-11-28 |
 | `directive-examens-differes.pdf` | [Directive on deferred exams (LEX 2.6.9)](https://www.epfl.ch/about/overview/wp-content/uploads/2026/09/LEX-2.6.9.pdf) | v1.0, 1 Sept 2026 | 2026-11-28 |
 
-**Deliberately excluded:** LEX 2.6.8 (deferred-exams pilot 2025, *no longer in force*, replaced by LEX 2.6.9) and LEX 2.6.7 (COVID-19 measures, obsolete).
-
 ### Download commands (PowerShell, from the project root)
 
 ```powershell
