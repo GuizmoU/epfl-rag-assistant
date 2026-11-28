@@ -74,7 +74,7 @@ The three letters of RAG map directly onto `ChatService.answer()`:
 
 - 💬 **Chat interface** (Angular) with a "thinking" indicator and auto-scroll.
 - 📄 **Cited sources:** every answer lists the documents and pages it was built from.
-- 🌍 **Multilingual:** a question in English (or German, Italian…) finds the right passages in the French documents and gets an answer in its own language. Retrieval relies on `bge-m3`, which covers 100+ languages; the answer quality is limited by Llama 3.1 8B, which officially supports 8 languages (English, French, German, Italian, Spanish, Portuguese, Hindi, Thai). Mostly tested in French and English; a German test worked but showed clumsy wording.
+- 🌍 **Multilingual:** a question in English (or German, Italian…) finds the right passages in the French documents and gets an answer in its own language. Retrieval relies on `bge-m3`, which covers 100+ languages; the answer quality is limited by Llama 3.1 8B, which officially supports 8 languages (English, French, German, Italian, Spanish, Portuguese, Hindi, Thai). Mostly tested in French and English; German and Italian answer in their own language, with clumsier wording (see [finding 6](#6-a-one-word-prompt-detail-broke-italian-and-nothing-stopped-a-runaway-answer)).
 - 🚫 **Refuses instead of inventing:** if no passage is relevant enough (similarity < 0.5), the assistant says so **without calling the LLM**. That's instant, free, and can't hallucinate.
 - 🔍 **Debug search endpoint:** `GET /api/search` shows exactly which passages the retrieval finds, with their similarity scores.
 - 🔒 **100% local:** the models run on the machine through Ollama. No API key, and no data leaves the computer.
@@ -138,6 +138,7 @@ rag-assistant/
 | **Chunks of ~400 tokens** | Roughly one article of a regulation: small enough for a precise vector, big enough to keep context | To be tuned with an evaluation set (see [roadmap](#roadmap)) |
 | **Similarity threshold 0.5** | Off-topic questions ("capital of France?") get a refusal without any LLM call | A threshold too high could hide valid but loosely phrased questions |
 | **Temperature 0.2** | Regulations need factual, predictable answers, not creativity | Less varied phrasing |
+| **Max 1024 tokens per answer** (`num-predict`) | Stops runaway generation (see [finding 6](#6-a-one-word-prompt-detail-broke-italian-and-nothing-stopped-a-runaway-answer)): bounded latency and resource use | A very long answer would be cut off (far above normal answers) |
 | **Prompts in `.st` resource files** | Prompts change often: they're versioned separately from Java code and editable without touching logic | — |
 | **Controller / Service layers + constructor injection** | `ChatController` only does HTTP; the logic is in services. Swapping the fake answer for the LLM, then for RAG, **never changed the controller, the frontend or the API contract**. Constructor injection makes every service testable with mocks | — |
 | **API DTOs (`ChatResponse`) vs view model (`Message`) in Angular** | The screen can evolve (loading, error states) without changing the API | One small mapping step |
@@ -176,6 +177,17 @@ The Communication Systems "study plan" PDF turned out to be a **303-page course 
 
 ### 5. Obsolete documents are a silent risk
 While extending the corpus, two candidate PDFs turned out to be **no longer in force**: a 2025 directive replaced by a 2026 one, and the COVID-19 directive. Similarity search can't tell current from obsolete: it would cite them as official. **Curating the corpus is a human job**, so every document is listed with its version and retrieval date (see below).
+
+### 6. A one-word prompt detail broke Italian, and nothing stopped a runaway answer
+Testing beyond French and English, an Italian question ("Sono malato il giorno dell'esame, cosa devo fare?") got this reply, **in French**: *"Désolé, mais je ne parle pas italien…"* ("Sorry, I don't speak Italian"). Then the model fell into a **repetition loop** and generated the same sentence for almost **4,000 lines**.
+
+Two separate causes:
+- **The system prompt** said "Answer in the same language as the question **(French or English)**". The model read the parenthesis as "I only speak these two languages", although Llama 3.1 supports Italian.
+- **No maximum answer length** was set, so nothing stopped the loop. A runaway answer like this ties up the GPU (or, with a paid API, costs money) for nothing.
+
+**Fixes:** the rule now says "Answer in the same language as the question, whatever that language is", and `spring.ai.ollama.chat.options.num-predict=1024` caps every answer. The same Italian question now gets an answer **in Italian** in about 6 seconds (751 characters).
+
+> Lessons: small wording choices in a prompt change behavior in ways you don't expect, so **test outside the happy path**. And **always bound generation**.
 
 ---
 
@@ -224,6 +236,7 @@ Open **http://localhost:4200**. The Angular dev server forwards `/api/*` to the 
 |---|---|---|
 | `spring.ai.ollama.chat.options.model` | `llama3.1:8b` | Model that writes the answers |
 | `spring.ai.ollama.chat.options.temperature` | `0.2` | Low = factual and predictable |
+| `spring.ai.ollama.chat.options.num-predict` | `1024` | Maximum tokens per answer |
 | `spring.ai.ollama.embedding.options.model` | `bge-m3` | Multilingual embedding model |
 | `rag.documents-path` | `data/documents` | Folder with the source PDFs |
 | `rag.vector-store-path` | `data/vector-store.json` | Where the vectors are saved |
@@ -337,6 +350,7 @@ The LLM and the vector store are **mocked**: the tests run in milliseconds, need
 - **Tables:** PDF text extraction flattens tables (credits, schedules), so table-based questions are less reliable.
 - **Sources shown = passages retrieved**, not only the ones the model actually cited.
 - **The refusal message is English-only**, even for French questions.
+- **Languages other than French/English work but read less naturally** with an 8B model (e.g. "Versuchung", *temptation*, instead of "Versuch", *attempt*, in German).
 - **Prompt injection:** the system prompt reduces it, but it can't fully prevent a user from overriding the instructions, especially with a small model.
 - **No conversation memory:** each question is answered independently.
 - **Answers aren't streamed:** they appear all at once after a few seconds.
