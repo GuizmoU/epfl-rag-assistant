@@ -23,7 +23,7 @@
 - [API](#api)
 - [Testing](#testing)
 - [Known limitations](#known-limitations)
-- [Roadmap](#roadmap)
+- [Improvements](#roadmap)
 
 ---
 
