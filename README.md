@@ -139,11 +139,6 @@ rag-assistant/
 | **Similarity threshold 0.5** | Off-topic questions ("capital of France?") get a refusal without any LLM call | A threshold too high could hide valid but loosely phrased questions |
 | **Temperature 0.2** | Regulations need factual, predictable answers, not creativity | Less varied phrasing |
 | **Max 1024 tokens per answer** (`num-predict`) | Stops runaway generation (see [finding 6](#6-a-one-word-prompt-detail-broke-italian-and-nothing-stopped-a-runaway-answer)): bounded latency and resource use | A very long answer would be cut off (far above normal answers) |
-| **Prompts in `.st` resource files** | Prompts change often: they're versioned separately from Java code and editable without touching logic | — |
-| **Controller / Service layers + constructor injection** | `ChatController` only does HTTP; the logic is in services. Swapping the fake answer for the LLM, then for RAG, **never changed the controller, the frontend or the API contract**. Constructor injection makes every service testable with mocks | — |
-| **API DTOs (`ChatResponse`) vs view model (`Message`) in Angular** | The screen can evolve (loading, error states) without changing the API | One small mapping step |
-| **Angular dev proxy** (vs CORS config) | The browser only sees one origin, so there's no CORS issue and no change in the backend | Dev-only: production needs a reverse proxy or same-origin serving |
-| **Validation on both sides** (`@NotBlank @Size(max=1000)` + `maxlength`) | Front: instant feedback. Back: the real protection, since the API can be called directly. Also caps prompt size (latency, cost) | — |
 
 ---
 
