@@ -357,13 +357,11 @@ The LLM and the vector store are **mocked**: the tests run in milliseconds, need
 
 ---
 
-## Roadmap
+## Improvements
 
-- [ ] **Evaluation set:** 20–30 real questions with expected answers and articles. Measure retrieval hit rate (right passage in the top 3) and answer correctness, then use it to compare chunk sizes, thresholds and models.
 - [ ] **Compare models:** Llama 3.1 8B (local) vs a hosted model (e.g. Mistral) on quality, latency and cost per question.
 - [ ] **Fix corpus imbalance:** keep only the useful pages of the course booklet, or filter by document type.
 - [ ] **Show only the sources the model cited** (parse the `[n]` references).
-- [ ] **Streaming answers** (`ChatClient.stream()` + Server-Sent Events).
 - [ ] **CI** with GitHub Actions (build + tests on every push).
 - [ ] **Migrate to PGVector** if the corpus grows.
 
