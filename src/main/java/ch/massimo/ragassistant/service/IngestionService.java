@@ -68,7 +68,18 @@ public class IngestionService {
         try (Stream<Path> files = Files.list(documentsPath)) {
             for (Path pdf : files.filter(p -> p.toString().endsWith(".pdf")).toList()) {
                 List<Document> pages = new PagePdfDocumentReader(new FileSystemResource(pdf)).get();
-                List<Document> pdfChunks = splitter.apply(pages);
+                // clean up pages (replace more than one space with just one space)
+                List<Document> cleanPages = pages
+                        .stream()
+                        .map(page -> new Document(
+                                page.getText().replaceAll("\\s+",
+                                " ").trim(),
+                                page.getMetadata()
+                        ))
+                        .toList();
+
+
+                List<Document> pdfChunks = splitter.apply(cleanPages);
                 logger.info("{}: {} pages -> {} chunks", pdf.getFileName(), pages.size(), pdfChunks.size());
                 chunks.addAll(pdfChunks);
             }
