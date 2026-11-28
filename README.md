@@ -357,7 +357,6 @@ The LLM and the vector store are **mocked**: the tests run in milliseconds, need
 - [ ] **Compare models:** Llama 3.1 8B (local) vs a hosted model (e.g. Mistral) on quality, latency and cost per question.
 - [ ] **Fix corpus imbalance:** keep only the useful pages of the course booklet, or filter by document type.
 - [ ] **Show only the sources the model cited** (parse the `[n]` references).
-- [ ] **CI** with GitHub Actions (build + tests on every push).
 - [ ] **Migrate to PGVector** if the corpus grows.
 
 ---
